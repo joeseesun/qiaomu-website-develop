@@ -1,0 +1,93 @@
+name: qiaomu-website-develop
+version: 1.0.0
+mode: production
+description: >
+  Develop, publish, and bind domains for Qiaomu website projects using GitHub,
+  Vercel CLI, Wrangler, and Cloudflare DNS automation.
+
+inputs:
+  - name: project_dir
+    type: path
+    required: true
+    description: Local website project directory
+
+  - name: domain
+    type: string
+    required: false
+    description: Custom domain to bind, such as style.qiaomu.ai
+
+  - name: hosting_target
+    type: enum
+    values:
+      - vercel
+      - cloudflare-pages
+      - cloudflare-workers
+    default: vercel
+    required: false
+    description: Hosting platform for the public deployment
+
+  - name: github_repo
+    type: string
+    required: false
+    description: GitHub repository URL or owner/repo to connect and push
+
+  - name: cloudflare_zone
+    type: string
+    required: false
+    description: Cloudflare zone name when it cannot be inferred from the domain
+
+outputs:
+  - name: deployment_url
+    type: string
+    description: Provider deployment URL
+
+  - name: custom_domain_url
+    type: string
+    description: Verified custom domain URL
+
+  - name: dns_records
+    type: text
+    description: DNS records created or updated
+
+  - name: verification_report
+    type: text
+    description: Build, deploy, DNS, HTTPS, and git verification summary
+
+workflow:
+  - step: inspect_project
+    description: Identify framework, package scripts, git state, and deployment target
+
+  - step: local_quality_gate
+    description: Run build/test/lint commands already present in the project
+
+  - step: publish_source
+    description: Create or connect GitHub repo, commit, pull/rebase, and push when requested
+
+  - step: deploy
+    description: Use Vercel CLI or Wrangler with non-interactive flags
+
+  - step: bind_domain
+    description: Add provider domain and upsert Cloudflare DNS records
+
+  - step: verify
+    description: Confirm provider configuration and HTTPS response
+
+examples:
+  - name: vercel_with_domain
+    description: Deploy current site to Vercel and bind a Cloudflare-hosted subdomain
+    inputs:
+      project_dir: .
+      domain: style.qiaomu.ai
+      hosting_target: vercel
+
+  - name: cloudflare_pages
+    description: Deploy a static build directory to Cloudflare Pages
+    inputs:
+      project_dir: .
+      hosting_target: cloudflare-pages
+      domain: demo.qiaomu.ai
+
+exclusions:
+  - Pure DNS concept explanation without execution
+  - Non-website backend infrastructure
+  - Content-only copywriting or README edits without deployment
